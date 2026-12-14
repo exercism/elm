@@ -60,7 +60,7 @@ Shininess is not just for show, in a battle of evenly powered Blorkemon™️, a
 This is called the Shiny Power.
 
 Implement the `compareShinyPower` function, which codifies this property.
-The `Order` of two cards is determined by the power levels is they are different, but if they are equal, a shiny card will be greater.
+The `Order` of two cards is determined by the power levels if they are different, but if they are equal, a shiny card will be greater.
 
 ```elm
 compareShinyPower newthree scientuna
