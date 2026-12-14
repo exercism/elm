@@ -13,5 +13,6 @@
       ".meta/Exemplar.elm"
     ]
   },
+  "icon": "kitchen-calculator",
   "blurb": "Learn to write tail-recursive functions in Elm"
 }
