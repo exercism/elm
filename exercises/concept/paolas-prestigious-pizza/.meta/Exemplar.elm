@@ -1,15 +1,21 @@
 module PaolasPrestigiousPizza exposing
     ( Pizza
+    , PriceTag
     , ingredientsParser
-    , menuParser
-    , oneIngredientParser
     , pizzaParser
     , priceParser
+    , priceTagParser
     , vegetarianParser
     , wordParser
     )
 
 import Parser exposing ((|.), (|=), Parser)
+
+
+type alias PriceTag =
+    { name : String
+    , price : Int
+    }
 
 
 type alias Pizza =
@@ -41,23 +47,26 @@ wordParser =
         |> Parser.map String.toLower
 
 
+priceTagParser : Parser PriceTag
+priceTagParser =
+    Parser.succeed PriceTag
+        |= wordParser
+        |. Parser.spaces
+        |. Parser.symbol "-"
+        |. Parser.spaces
+        |= priceParser
+
+
 ingredientsParser : Parser (List String)
 ingredientsParser =
-    sequenceParser "," oneIngredientParser
-
-
-oneIngredientParser : Parser String
-oneIngredientParser =
-    Parser.chompWhile (\c -> Char.isAlpha c || c == ' ')
-        |> Parser.getChompedString
-        |> Parser.andThen
-            (\str ->
-                if String.isEmpty str then
-                    Parser.problem "empty string"
-
-                else
-                    str |> String.trim |> String.toLower |> Parser.succeed
-            )
+    Parser.sequence
+        { start = ""
+        , separator = ","
+        , end = ""
+        , spaces = Parser.spaces
+        , item = wordParser
+        , trailing = Parser.Forbidden
+        }
 
 
 pizzaParser : Parser Pizza
@@ -74,20 +83,3 @@ pizzaParser =
         |. Parser.symbol "-"
         |. Parser.spaces
         |= priceParser
-
-
-menuParser : Parser (List Pizza)
-menuParser =
-    sequenceParser "" pizzaParser |. Parser.end
-
-
-sequenceParser : String -> Parser a -> Parser (List a)
-sequenceParser separator itemParser =
-    Parser.sequence
-        { start = ""
-        , separator = separator
-        , end = ""
-        , spaces = Parser.spaces
-        , item = itemParser
-        , trailing = Parser.Optional
-        }
