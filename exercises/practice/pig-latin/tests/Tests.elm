@@ -132,7 +132,7 @@ tests =
             [ skip <|
                 test "a whole phrase" <|
                     \() ->
-                        PigLatin.translate "quick fast run"
-                            |> Expect.equal "ickquay astfay unray"
+                        PigLatin.translate "why do squids enjoy xrays"
+                            |> Expect.equal "ywhay oday idssquay enjoyay xraysay"
             ]
         ]
