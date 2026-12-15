@@ -256,9 +256,7 @@ programP =
   For parsing an Elm list we would use "[", "," and "]".
   Any of them can be the empty string `""` if there is nothing to parse there.
 - `spaces` takes a parser that will skip any spaces around the items and separators.
-  For parsing an Elm list we would use `Parser.spaces`.
-  But here, the separator is a newline, and `Parser.spaces` consumes newlines too, so it would eat the separator before `Parser.sequence` could see it!
-  Instead we use `Parser.succeed ()`, which succeeds immediately without consuming anything.
+  For parsing an Elm list we would use `Parser.spaces`, but in this case we don't accept any spaces, so we use `Parser.succeed ()`, which succeeds immediately without consuming anything.
 - `item` takes the parser for each item.
 - `trailing` lets us decide if a separator after the last item is `Parser.Forbidden`, `Parser.Mandatory` or `Parser.Optional`.
 
