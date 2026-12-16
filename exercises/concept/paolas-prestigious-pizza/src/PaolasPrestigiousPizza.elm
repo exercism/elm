@@ -1,15 +1,21 @@
 module PaolasPrestigiousPizza exposing
     ( Pizza
+    , PriceTag
     , ingredientsParser
-    , menuParser
-    , oneIngredientParser
     , pizzaParser
     , priceParser
+    , priceTagParser
     , vegetarianParser
     , wordParser
     )
 
 import Parser exposing ((|.), (|=), Parser)
+
+
+type alias PriceTag =
+    { name : String
+    , price : Int
+    }
 
 
 type alias Pizza =
@@ -35,21 +41,25 @@ wordParser =
     Parser.problem "Please implement this parser"
 
 
+priceTagParser : Parser PriceTag
+priceTagParser =
+    Parser.problem "Please implement this parser"
+
+
 ingredientsParser : Parser (List String)
 ingredientsParser =
-    Parser.problem "Please implement this parser"
+    -- `start`, `end` and `trailing` are already filled in for you,
+    -- you need to replace `separator`, `spaces` and `item`.
+    Parser.sequence
+        { start = ""
+        , separator = "Please choose the separator"
+        , end = ""
+        , spaces = Parser.problem "Please choose a parser for the spaces"
+        , item = Parser.problem "Please choose a parser for the items"
+        , trailing = Parser.Forbidden
+        }
 
 
 pizzaParser : Parser Pizza
 pizzaParser =
-    Parser.problem "Please implement this parser"
-
-
-menuParser : Parser (List Pizza)
-menuParser =
-    Parser.problem "Please implement this parser"
-
-
-oneIngredientParser : Parser String
-oneIngredientParser =
     Parser.problem "Please implement this parser"

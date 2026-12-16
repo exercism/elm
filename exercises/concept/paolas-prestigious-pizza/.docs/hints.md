@@ -2,75 +2,65 @@
 
 ## General
 
-- Check out the [`elm/parser` documentation][elm-parser]
-- The introduction introduces all the necessary concepts to solve the exercise
+- Check out the [`elm/parser` documentation][elm-parser].
+- The introduction covers everything you need for this exercise, and the table at the top lists which function does what.
+- When a test fails, read the `DeadEnd` in the test output: `col` and `row` tell you where your parser got stuck, and `problem` tells you what it was expecting there.
+- If you are working locally, run `elm repl` in the exercise folder, `import Parser exposing ((|.), (|=))`, and try your parsers out with `Parser.run`.
 
 ## 1. Parse pizza price
 
-- The [`int` parser][int] is dedicated to parsing integers
-- More than one parser can handle €, but [`symbol`][symbol] is the most appropriate
-- The [`(|.)` operator][(|.)] can parse two things but keep only one
+- The [`int` parser][int] is dedicated to parsing integers.
+- More than one parser can handle `€`, but [`symbol`][symbol] is the most appropriate.
+- The [`(|.)` operator][(|.)] can parse two things in a row but keep only the first one.
 
 ## 2. Parse vegetarian indicator
 
-- The [`oneOf` parser][oneOf] can try different possibilities
-- There is more than one way to parse a specific string, in this case [`keyword`][keyword] or [`symbol`][symbol] are appropriate
-- There is more than one way to return `True` if a parser succeeds, a good one is using [`succeed`][succeed]
+- The [`oneOf` parser][oneOf] can try different possibilities, in order.
+- `Parser.succeed True |. Parser.symbol "something"` returns `True` when it finds "something".
+- [`Parser.succeed`][succeed] always succeeds without consuming anything, so it makes a good last option in `oneOf`, for when nothing else matched.
 
 ## 3. Parse pizza and ingredient names
 
-- The [`chompWhile` parser][chompWhile] is dedicated to parsing arbitrary characters
-- The [`isAlpha` function][isAlpha] can validate upper case and lower case ASCII characters
-- The [`map` function][map] can be used to modify the contents of a parser
-- The [`String.toLower` function][toLower] can make a string lowercase
+- This is very similar to `packageP` in the introduction.
+- The [`chompWhile` parser][chompWhile] is dedicated to consuming characters that satisfy a condition.
+- The [`isAlpha` function][isAlpha] can validate upper case and lower case ASCII characters.
+- The [`getChompedString` function][getChompedString] gives you the characters that were chomped.
+- The [`map` function][map] can be used to modify the contents of a parser.
+- The [`String.toLower` function][toLower] can make a string lowercase.
 
-## 4. Parse a list of ingredients
+## 4. Parse a price tag
 
-- The [`sequence` parser][sequence] is dedicated to parsing lists of items
-- Use all the appropriate functions you defined so far
+- Start a parser pipeline with [`Parser.succeed PriceTag`][succeed].
+- `Parser.succeed PriceTag |= a |= b` works like calling `PriceTag resultOfA resultOfB`, so you need one [`(|=)`][(|=)] for the name and one for the price, in that order.
+- Use [`(|.)`][(|.)] for the parts you need to parse but don't want to keep: the spaces and the dash.
+- The [`spaces` parser][spaces] gets rid of any number of spaces, including none at all.
+- You can reuse `wordParser` and `priceParser`.
 
-## 5. Parse full pizza
+## 5. Parse a list of ingredients
 
-- It is quite simple with the [`(|=)` operator][(|=)] to keep more than one thing in a pipeline
-- Use `Pizza` as a type constructor with [`succeed`][succeed]
-- More than one parser can handle ":" and "-", but [`symbol`][symbol] is the most appropriate
-- The [`spaces` parser][spaces] is handy to get rid of extra spaces
-- Use all the appropriate functions you defined so far
+- The [`sequence` parser][sequence] is dedicated to parsing lists of items, and the `numbersP` example in the introduction is very close to what you need.
+- The `separator` is the string that goes between the ingredients.
+- The [`spaces` parser][spaces] is a good choice for `spaces`, because the ingredients can have spaces around them.
+- Each ingredient is a word, so you can reuse `wordParser` for `item`.
 
-## 6. Parse full menu
+## 6. Parse full pizza
 
-- The [`sequence` parser][sequence] is dedicated to parsing lists of items
-- Remember that `spaces` consumes newline characters too, this might interfere with your separator
-- The [`end` parser][end] is dedicated to checking you reached the end of a string
-- The [`(|.)` operator][(|.)] can parse two things but keep only one
-- Use all the appropriate functions you defined so far
+- This is a bigger version of `priceTagParser`: start the pipeline with [`Parser.succeed Pizza`][succeed], and keep the name, the vegetarian indicator, the ingredients and the price, in that order, with [`(|=)`][(|=)].
+- More than one parser can handle `:` and `-`, but [`symbol`][symbol] is the most appropriate.
+- The [`spaces` parser][spaces] is handy to get rid of extra spaces between each part.
+- You can reuse `wordParser`, `vegetarianParser`, `ingredientsParser` and `priceParser`.
 
-## 7. Parse multi-word ingredient names
-
-- The [`chompWhile` parser][chompWhile] is dedicated to parsing arbitrary characters
-- The [`isAlpha` function][isAlpha] can validate upper case and lower case ASCII characters
-- The [`andThen` function][andThen] can be used to inspect the contents of a parser
-- The [`problem` function][problem] returns a parser that reached a dead end
-- The [`String.toLower` function][toLower] can make a string lowercase
-- The [`String.trim` function][trim] can get rid of white spaces at the edges of a string
-
-
-
-[elm-parser]: https://package.elm-lang.org/packages/elm/parser/latest/
+[elm-parser]: https://package.elm-lang.org/packages/elm/parser/latest/Parser
 [int]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#int
 [symbol]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#symbol
 [oneOf]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#oneOf
 [map]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#map
 [succeed]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#succeed
-[keyword]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#keyword
 [chompWhile]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#chompWhile
+[getChompedString]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#getChompedString
 [sequence]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#sequence
 [(|=)]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#(|=)
 [(|.)]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#(|.)
 [spaces]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#spaces
-[end]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#end
-[andThen]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#andThen
-[problem]: https://package.elm-lang.org/packages/elm/parser/latest/Parser#problem
-[trim]: https://package.elm-lang.org/packages/elm/core/1.0.5/String#trim
-[toLower]: https://package.elm-lang.org/packages/elm/core/1.0.5/String#toLower
-[isAlpha]: https://package.elm-lang.org/packages/elm/core/1.0.5/Char#isAlpha
+[toLower]: https://package.elm-lang.org/packages/elm/core/latest/String#toLower
+[isAlpha]: https://package.elm-lang.org/packages/elm/core/latest/Char#isAlpha
