@@ -62,6 +62,6 @@ More advanced features, such as `andThen`, are left for practice exercises such 
 - [essential] `vegetarianParser` should use `Parser.oneOf`
 - [essential] `wordParser` should use `chompWhile`, `getChompedString`, and `map`
 - [essential] `priceTagParser` should use `wordParser` and `priceParser`
-- [essential] `ingredientsParser` should use `sequence` and `wordParser`
+- [essential] `ingredientsParser` should use `sequence`
 - [essential] `pizzaParser` should use `wordParser`, `vegetarianParser`, `ingredientsParser` and `priceParser`
 - [actionable] `priceParser` should use `symbol` (more appropriate than `keyword` for €)
