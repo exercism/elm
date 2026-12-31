@@ -1703,6 +1703,21 @@
           "tuples"
         ],
         "difficulty": 5
+      },
+      {
+        "slug": "isbn-verifier",
+        "name": "ISBN Verifier",
+        "uuid": "09587545-87a8-4c42-b12a-eedec18dede4",
+        "practices": [
+          "parsing"
+        ],
+        "prerequisites": [
+          "parsing",
+          "lists",
+          "maybe",
+          "result"
+        ],
+        "difficulty": 3
       }
     ],
     "foregone": [
