@@ -9,5 +9,6 @@ checks:
   - elm-analyzer
   - configlet / configlet
   - i18n / completeness
+  - test-runner / test-runner
   - Tests
   - Validate required checks
