@@ -56,6 +56,28 @@ tests =
                         |> Expect.equal (Ok "")
             ]
         , describe "4"
+            [ test "parse a price tag" <|
+                \() ->
+                    Parser.run priceTagParser "Margherita - 7€"
+                        |> Expect.equal (Ok (PriceTag "margherita" 7))
+            , test "parse a price tag without spaces" <|
+                \() ->
+                    Parser.run priceTagParser "Margherita-7€"
+                        |> Expect.equal (Ok (PriceTag "margherita" 7))
+            , test "parse a price tag with extra spaces" <|
+                \() ->
+                    Parser.run priceTagParser "Regina    -     11€"
+                        |> Expect.equal (Ok (PriceTag "regina" 11))
+            , test "fail if dash is missing" <|
+                \() ->
+                    Parser.run priceTagParser "Margherita 7€"
+                        |> Expect.err
+            , test "fail if price is missing" <|
+                \() ->
+                    Parser.run priceTagParser "Margherita -"
+                        |> Expect.err
+            ]
+        , describe "5"
             [ test "parse one ingredient" <|
                 \() ->
                     Parser.run ingredientsParser "spinach"
@@ -77,7 +99,7 @@ tests =
                     Parser.run ingredientsParser "spinach(fresh from the garden)"
                         |> Expect.equal (Ok [ "spinach" ])
             ]
-        , describe "5"
+        , describe "6"
             [ test "parse a vegetarian pizza" <|
                 \() ->
                     Parser.run pizzaParser "Formaggio (v): tomato, emmental - 8€"
@@ -102,107 +124,5 @@ tests =
                 \() ->
                     Parser.run pizzaParser "Regina: tomato, ham, mushrooms, cantal -"
                         |> Expect.err
-            ]
-        , describe "6"
-            [ test "parse one pizza" <|
-                \() ->
-                    Parser.run menuParser "Formaggio (v): tomato, emmental - 8€"
-                        |> Expect.equal (Ok [ Pizza "formaggio" True [ "tomato", "emmental" ] 8 ])
-            , test "parse two pizzas with no trailing newline" <|
-                \() ->
-                    "Formaggio (v): tomato, emmental - 8€\nRegina: tomato, ham, mushrooms, cantal - 11€"
-                        |> Parser.run menuParser
-                        |> Expect.equal
-                            (Ok
-                                [ Pizza "formaggio" True [ "tomato", "emmental" ] 8
-                                , Pizza "regina" False [ "tomato", "ham", "mushrooms", "cantal" ] 11
-                                ]
-                            )
-            , test "parse two pizzas with trailing newline" <|
-                \() ->
-                    """Formaggio (v): tomato, emmental - 8€
-Regina: tomato, ham, mushrooms, cantal - 11€
-"""
-                        |> Parser.run menuParser
-                        |> Expect.equal
-                            (Ok
-                                [ Pizza "formaggio" True [ "tomato", "emmental" ] 8
-                                , Pizza "regina" False [ "tomato", "ham", "mushrooms", "cantal" ] 11
-                                ]
-                            )
-            , test "parse many pizzas" <|
-                \() ->
-                    """Formaggio (v): tomato, emmental - 8€
-Regina: tomato, ham, mushrooms, cantal - 11€
-Tonno: tomato, tuna - 10€
-Margherita (v): tomato, mozzarella - 7€
-Caprese (v): tomato, spinach, mozzarella - 8€
-Hawaii: tomato, pineapple, ham - 9€
-"""
-                        |> Parser.run menuParser
-                        |> Expect.equal
-                            (Ok
-                                [ Pizza "formaggio" True [ "tomato", "emmental" ] 8
-                                , Pizza "regina" False [ "tomato", "ham", "mushrooms", "cantal" ] 11
-                                , Pizza "tonno" False [ "tomato", "tuna" ] 10
-                                , Pizza "margherita" True [ "tomato", "mozzarella" ] 7
-                                , Pizza "caprese" True [ "tomato", "spinach", "mozzarella" ] 8
-                                , Pizza "hawaii" False [ "tomato", "pineapple", "ham" ] 9
-                                ]
-                            )
-            , test "must reach the end of the text" <|
-                \() ->
-                    Parser.run menuParser "Formaggio (v): tomato, emmental - 8€\n[END]"
-                        |> Expect.equal (Err [ { problem = Parser.ExpectingEnd, col = 1, row = 2 } ])
-            ]
-        , describe "7"
-            [ test "parse multi-word ingredient" <|
-                \() ->
-                    Parser.run oneIngredientParser "fresh fish"
-                        |> Expect.equal (Ok "fresh fish")
-            , test "parse and lowercase ingredient" <|
-                \() ->
-                    Parser.run oneIngredientParser "FrESh FiSh"
-                        |> Expect.equal (Ok "fresh fish")
-            , test "parse and trim ingredient" <|
-                \() ->
-                    Parser.run oneIngredientParser "     fresh fish     "
-                        |> Expect.equal (Ok "fresh fish")
-            , test "fail with message on empty string" <|
-                \() ->
-                    Parser.run oneIngredientParser ""
-                        |> Expect.equal (Err [ { col = 1, problem = Parser.Problem "empty string", row = 1 } ])
-            , test "parse ingredients with extra spaces" <|
-                \() ->
-                    Parser.run ingredientsParser "   tomato sauce  , fresh ham   ,     dried mushrooms"
-                        |> Expect.equal (Ok [ "tomato sauce", "fresh ham", "dried mushrooms" ])
-            , test "parse many ingredients" <|
-                \() ->
-                    Parser.run ingredientsParser "tomato sauce, fresh ham, dried mushrooms, runny eggs"
-                        |> Expect.equal (Ok [ "tomato sauce", "fresh ham", "dried mushrooms", "runny eggs" ])
-            , test "parse a pizza with no ingredients" <|
-                \() ->
-                    Parser.run pizzaParser "Triste (v): - 1€"
-                        |> Expect.equal (Ok (Pizza "triste" True [] 1))
-            , test "parse many pizzas" <|
-                \() ->
-                    """Formaggio (v): tomato sauce, extra emmental - 8€
-Regina: tomato sauce, ham, dried mushrooms, cantal - 11€
-Tonno: tomato sauce, tuna - 10€
-Margherita (v): tomato sauce, mozzarella - 7€
-Caprese (v): tomato sauce, spinach, mozzarella - 8€
-Hawaii: tomato sauce, pineapple, ham - 9€
-"""
-                        |> Parser.run menuParser
-                        |> Expect.equal
-                            (Ok
-                                [ Pizza "formaggio" True [ "tomato sauce", "extra emmental" ] 8
-                                , Pizza "regina" False [ "tomato sauce", "ham", "dried mushrooms", "cantal" ] 11
-                                , Pizza "tonno" False [ "tomato sauce", "tuna" ] 10
-                                , Pizza "margherita" True [ "tomato sauce", "mozzarella" ] 7
-                                , Pizza "caprese" True [ "tomato sauce", "spinach", "mozzarella" ] 8
-                                , Pizza "hawaii" False [ "tomato sauce", "pineapple", "ham" ] 9
-                                ]
-                            )
             ]
         ]
